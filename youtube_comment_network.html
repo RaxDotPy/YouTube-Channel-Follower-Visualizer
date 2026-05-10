@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Comment Network Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pantalla {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #FF0000;
+        }
+
+        .titulo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitulo {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* FORMULARIO */
+        .formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .input-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        .input:focus {
+            border-color: #FF0000;
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+        }
+
+        .input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .boton {
+            padding: 12px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: #FF0000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(255, 0, 0, 0.2);
+        }
+
+        .boton:hover:not(:disabled) {
+            background-color: #CC0000;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+        }
+
+        .boton:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .boton:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error {
+            padding: 12px 16px;
+            background-color: #FFE0E0;
+            color: #CC0000;
+            border-radius: 8px;
+            font-size: 13px;
+            border: 1px solid #FFCCCC;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .exito {
+            padding: 12px 16px;
+            background-color: #E0FFE0;
+            color: #00AA00;
+            border-radius: 8px;
+            font-size: 13px;
+            border: 1px solid #CCFFCC;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        /* VISUALIZACIÓN */
+        .visualizacion-container {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .boton-regresar {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            background-color: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background-color 0.2s;
+        }
+
+        .boton-regresar:hover {
+            background-color: #e0e0e0;
+        }
+
+        .titulo-visualizacion {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .info-estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .estadistica {
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .estadistica:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .label-estadistica {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .valor-estadistica {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF0000;
+        }
+
+        svg {
+            width: 100%;
+            height: 500px;
+            background-color: #fafafa;
+            border-radius: 8px;
+            border: 2px solid #eee;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        /* TABLA */
+        .tabla-container {
+            margin-top: 30px;
+        }
+
+        .titulo-tabla {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+        }
+
+        .tabla {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .fila-encabezado {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            background-color: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+            font-weight: bold;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .fila {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .fila:hover {
+            background-color: #f9f9f9;
+        }
+
+        .columna {
+            padding: 12px 16px;
+            font-size: 13px;
+        }
+
+        .columna-usuario {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .columna-comentarios {
+            text-align: center;
+            font-weight: 600;
+            color: #FF0000;
+        }
+
+        .columna-porcentaje {
+            text-align: center;
+            color: #666;
+        }
+
+        /* HIDDEN */
+        .hidden {
+            display: none !important;
+        }
+
+        /* LOADING SPINNER */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF0000;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="pantalla">
+            <!-- HEADER -->
+            <div class="header">
+                <h1 class="titulo">YouTube Comment Network Visualizer</h1>
+                <p class="subtitulo">Análisis de comentarios y usuarios en canales de YouTube</p>
+            </div>
+
+            <!-- FORMULARIO -->
+            <div id="formularioDiv" class="formulario">
+                <div class="input-container">
+                    <label class="label">Ingresa el canal de YouTube:</label>
+                    <input 
+                        type="text" 
+                        id="canalInput" 
+                        class="input" 
+                        placeholder="ej: @techchannel"
+                        autocomplete="off"
+                    >
+                </div>
+                <div id="mensajeDiv"></div>
+                <button id="analizarBtn" class="boton">Analizar Canal</button>
+            </div>
+
+            <!-- VISUALIZACIÓN -->
+            <div id="visualizacionDiv" class="hidden">
+                <button id="regresarBtn" class="boton-regresar">← Nuevo Análisis</button>
+                <h2 id="tituloVisualizacion" class="titulo-visualizacion"></h2>
+
+                <div class="info-estadisticas">
+                    <div class="estadistica">
+                        <span class="label-estadistica">Usuarios Únicos:</span>
+                        <span id="usuariosCount" class="valor-estadistica">0</span>
+                    </div>
+                    <div class="estadistica">
+                        <span class="label-estadistica">Total Comentarios:</span>
+                        <span id="totalComentarios" class="valor-estadistica">0</span>
+                    </div>
+                    <div class="estadistica">
+                        <span class="label-estadistica">Comentario Promedio:</span>
+                        <span id="promedio" class="valor-estadistica">0</span>
+                    </div>
+                </div>
+
+                <svg id="networkSvg" viewBox="-350 -350 700 700"></svg>
+
+                <div class="tabla-container">
+                    <h3 class="titulo-tabla">Detalles de Usuarios</h3>
+                    <div id="tablaDiv" class="tabla"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // ESTADO DE LA APLICACIÓN
+        // ============================================
+        let estadoApp = {
+            canalDeYouTube: '',
+            relacionCanalDeYouTubeComentario: [],
+            cargando: false,
+        };
+
+        // ============================================
+        // ELEMENTOS DEL DOM
+        // ============================================
+        const canalInput = document.getElementById('canalInput');
+        const analizarBtn = document.getElementById('analizarBtn');
+        const mensajeDiv = document.getElementById('mensajeDiv');
+        const formularioDiv = document.getElementById('formularioDiv');
+        const visualizacionDiv = document.getElementById('visualizacionDiv');
+        const regresarBtn = document.getElementById('regresarBtn');
+        const networkSvg = document.getElementById('networkSvg');
+        const tituloVisualizacion = document.getElementById('tituloVisualizacion');
+
+        // ============================================
+        // FUNCIONES DEL ALGORITMO
+        // ============================================
+
+        // Paso 2: Conectar a YouTube
+        function conectarYouTube() {
+            return {
+                conectado: true,
+                timestamp: new Date().toISOString(),
+            };
+        }
+
+        // Paso 3-4: Procesar input del canal
+        function procesarCanalYouTube(valor) {
+            return valor.trim();
+        }
+
+        // Paso 5: Crear base de datos
+        function crearBaseDatos() {
+            return {
+                tabla: 'relacionCanalDeYouTubeComentario',
+                columnas: ['usuario', 'cantidadComentarios'],
+                registros: [],
+            };
+        }
+
+        // Paso 7-9: Simular extracción de comentarios
+        function extraerComentariosSimulados(canal) {
+            // Simulación: 12 usuarios con diferentes cantidades de comentarios
+            const usuariosSimulados = [
+                { usuario: 'TechGuru2024', comentarios: 45 },
+                { usuario: 'CodeNinja', comentarios: 38 },
+                { usuario: 'DataScience101', comentarios: 62 },
+                { usuario: 'WebDeveloper', comentarios: 29 },
+                { usuario: 'AIResearcher', comentarios: 51 },
+                { usuario: 'CloudArchitect', comentarios: 34 },
+                { usuario: 'PythonMaster', comentarios: 47 },
+                { usuario: 'FullStackDev', comentarios: 55 },
+                { usuario: 'DevOpsEngineer', comentarios: 31 },
+                { usuario: 'SecurityExpert', comentarios: 28 },
+                { usuario: 'DatabaseAdmin', comentarios: 42 },
+                { usuario: 'FrontendFocus', comentarios: 39 },
+            ];
+
+            return usuariosSimulados;
+        }
+
+        // Paso 10-13: Preparar datos con posiciones aleatorias
+        function prepararDatosConPosiciones(comentarios) {
+            return comentarios.map((item, idx) => ({
+                usuario: item.usuario,
+                cantidadComentarios: item.comentarios,
+                tamaño: 15 + (item.comentarios / 2),
+                posicionX: Math.random() * 400 - 200,
+                posicionY: Math.random() * 400 - 200,
+                color: `hsl(${(idx * 360) / comentarios.length}, 70%, 60%)`,
+                colorOscuro: `hsl(${(idx * 360) / comentarios.length}, 70%, 40%)`,
+            }));
+        }
+
+        // ============================================
+        // RENDERIZADO
+        // ============================================
+
+        function renderizarVisualizacion() {
+            const datos = estadoApp.relacionCanalDeYouTubeComentario;
+            const canal = estadoApp.canalDeYouTube;
+            
+            // Actualizar título
+            tituloVisualizacion.textContent = `Red de Comentarios: ${canal}`;
+
+            // Calcular estadísticas
+            const totalComentarios = datos.reduce((sum, u) => sum + u.cantidadComentarios, 0);
+            const promedio = (totalComentarios / datos.length).toFixed(1);
+            const sizeCanal = 60 + (datos.length * 1.5);
+
+            // Actualizar estadísticas
+            document.getElementById('usuariosCount').textContent = datos.length;
+            document.getElementById('totalComentarios').textContent = totalComentarios;
+            document.getElementById('promedio').textContent = promedio;
+
+            // Limpiar SVG
+            networkSvg.innerHTML = '';
+
+            // Dibujar líneas de conexión
+            datos.forEach((usuario) => {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', '0');
+                line.setAttribute('y1', '0');
+                line.setAttribute('x2', usuario.posicionX);
+                line.setAttribute('y2', usuario.posicionY);
+                line.setAttribute('stroke', '#d0d0d0');
+                line.setAttribute('stroke-width', '1');
+                line.setAttribute('opacity', '0.6');
+                networkSvg.appendChild(line);
+            });
+
+            // Dibujar canal principal (círculo rojo en 0,0) - Paso 10-11
+            const circuloCanal = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circuloCanal.setAttribute('cx', '0');
+            circuloCanal.setAttribute('cy', '0');
+            circuloCanal.setAttribute('r', sizeCanal);
+            circuloCanal.setAttribute('fill', '#FF0000');
+            circuloCanal.setAttribute('stroke', '#CC0000');
+            circuloCanal.setAttribute('stroke-width', '3');
+            circuloCanal.setAttribute('opacity', '0.9');
+            networkSvg.appendChild(circuloCanal);
+
+            // Texto del canal
+            const textCanal = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textCanal.setAttribute('x', '0');
+            textCanal.setAttribute('y', '-5');
+            textCanal.setAttribute('text-anchor', 'middle');
+            textCanal.setAttribute('font-size', '18');
+            textCanal.setAttribute('font-weight', 'bold');
+            textCanal.setAttribute('fill', 'white');
+            textCanal.setAttribute('pointer-events', 'none');
+            textCanal.textContent = canal;
+            networkSvg.appendChild(textCanal);
+
+            const textUsuarios = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textUsuarios.setAttribute('x', '0');
+            textUsuarios.setAttribute('y', '15');
+            textUsuarios.setAttribute('text-anchor', 'middle');
+            textUsuarios.setAttribute('font-size', '12');
+            textUsuarios.setAttribute('fill', 'white');
+            textUsuarios.setAttribute('pointer-events', 'none');
+            textUsuarios.textContent = `${datos.length} usuarios`;
+            networkSvg.appendChild(textUsuarios);
+
+            // Dibujar usuarios (Paso 12-13)
+            datos.forEach((usuario) => {
+                // Círculo del usuario
+                const circulo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circulo.setAttribute('cx', usuario.posicionX);
+                circulo.setAttribute('cy', usuario.posicionY);
+                circulo.setAttribute('r', usuario.tamaño);
+                circulo.setAttribute('fill', usuario.color);
+                circulo.setAttribute('stroke', usuario.colorOscuro);
+                circulo.setAttribute('stroke-width', '2');
+                circulo.setAttribute('opacity', '0.85');
+                networkSvg.appendChild(circulo);
+
+                // Nombre del usuario
+                const textNombre = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                textNombre.setAttribute('x', usuario.posicionX);
+                textNombre.setAttribute('y', usuario.posicionY - 3);
+                textNombre.setAttribute('text-anchor', 'middle');
+                textNombre.setAttribute('font-size', Math.max(8, usuario.tamaño * 0.4));
+                textNombre.setAttribute('font-weight', 'bold');
+                textNombre.setAttribute('fill', 'white');
+                textNombre.setAttribute('pointer-events', 'none');
+                textNombre.textContent = usuario.usuario.substring(0, 10);
+                networkSvg.appendChild(textNombre);
+
+                // Cantidad de comentarios
+                const textComentarios = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                textComentarios.setAttribute('x', usuario.posicionX);
+                textComentarios.setAttribute('y', usuario.posicionY + 8);
+                textComentarios.setAttribute('text-anchor', 'middle');
+                textComentarios.setAttribute('font-size', Math.max(6, usuario.tamaño * 0.3));
+                textComentarios.setAttribute('fill', 'white');
+                textComentarios.setAttribute('pointer-events', 'none');
+                textComentarios.textContent = usuario.cantidadComentarios;
+                networkSvg.appendChild(textComentarios);
+            });
+
+            // Renderizar tabla
+            renderizarTabla();
+        }
+
+        function renderizarTabla() {
+            const datos = estadoApp.relacionCanalDeYouTubeComentario;
+            const totalComentarios = datos.reduce((sum, u) => sum + u.cantidadComentarios, 0);
+            
+            let html = '<div class="fila-encabezado">';
+            html += '<div class="columna columna-usuario">Usuario</div>';
+            html += '<div class="columna columna-comentarios">Comentarios</div>';
+            html += '<div class="columna columna-porcentaje">Participación</div>';
+            html += '</div>';
+
+            // Ordenar por cantidad de comentarios (descendente)
+            const datosOrdenados = [...datos].sort((a, b) => b.cantidadComentarios - a.cantidadComentarios);
+
+            datosOrdenados.forEach((usuario) => {
+                const porcentaje = ((usuario.cantidadComentarios / totalComentarios) * 100).toFixed(1);
+                html += '<div class="fila">';
+                html += `<div class="columna columna-usuario">${usuario.usuario}</div>`;
+                html += `<div class="columna columna-comentarios">${usuario.cantidadComentarios}</div>`;
+                html += `<div class="columna columna-porcentaje">${porcentaje}%</div>`;
+                html += '</div>';
+            });
+
+            document.getElementById('tablaDiv').innerHTML = html;
+        }
+
+        // ============================================
+        // MANEJADORES DE EVENTOS
+        // ============================================
+
+        async function manejarAnalizar() {
+            const valor = canalInput.value.trim();
+
+            if (!valor) {
+                mostrarMensaje('Por favor ingresa un canal de YouTube', 'error');
+                return;
+            }
+
+            if (estadoApp.cargando) return;
+
+            estadoApp.cargando = true;
+            analizarBtn.disabled = true;
+            canalInput.disabled = true;
+            mostrarMensaje('');
+
+            try {
+                // Mostrar spinner
+                mostrarMensaje('Procesando...', 'loading');
+
+                // Paso 1: Pantalla blanca (ya está)
+                // Paso 2: Conectar a YouTube
+                await delay(500);
+                const conexion = conectarYouTube();
+                console.log('✓ Conexión YouTube:', conexion);
+
+                // Paso 3-4: Procesar input
+                const canal = procesarCanalYouTube(valor);
+                console.log('✓ Canal procesado:', canal);
+
+                // Paso 5: Crear base de datos
+                const bd = crearBaseDatos();
+                console.log('✓ Base de datos creada:', bd);
+
+                // Simulación de búsqueda
+                await delay(800);
+                console.log('✓ Buscando videos del canal...');
+
+                // Paso 7-9: Extraer comentarios
+                const comentarios = extraerComentariosSimulados(canal);
+                console.log('✓ Comentarios extraídos:', comentarios.length);
+
+                // Paso 10-13: Preparar datos
+                const datosConPosiciones = prepararDatosConPosiciones(comentarios);
+                console.log('✓ Datos preparados con posiciones aleatorias');
+
+                // Actualizar estado
+                estadoApp.canalDeYouTube = canal;
+                estadoApp.relacionCanalDeYouTubeComentario = datosConPosiciones;
+
+                // Mostrar visualización
+                mostrarVisualizacion();
+                renderizarVisualizacion();
+                mostrarMensaje('¡Análisis completado!', 'exito');
+
+                // Limpiar input
+                canalInput.value = '';
+            } catch (error) {
+                mostrarMensaje(`Error: ${error.message}`, 'error');
+                console.error(error);
+            } finally {
+                estadoApp.cargando = false;
+                analizarBtn.disabled = false;
+                canalInput.disabled = false;
+            }
+        }
+
+        function mostrarMensaje(texto, tipo = '') {
+            let html = '';
+            if (tipo === 'loading') {
+                html = '<div class="exito"><div class="spinner"></div><div class="loading-text">' + texto + '</div></div>';
+            } else if (tipo === 'error') {
+                html = '<div class="error">' + texto + '</div>';
+            } else if (tipo === 'exito') {
+                html = '<div class="exito">' + texto + '</div>';
+            }
+            mensajeDiv.innerHTML = html;
+        }
+
+        function mostrarVisualizacion() {
+            formularioDiv.classList.add('hidden');
+            visualizacionDiv.classList.remove('hidden');
+        }
+
+        function ocultarVisualizacion() {
+            formularioDiv.classList.remove('hidden');
+            visualizacionDiv.classList.add('hidden');
+            mensajeDiv.innerHTML = '';
+        }
+
+        function regresar() {
+            estadoApp.canalDeYouTube = '';
+            estadoApp.relacionCanalDeYouTubeComentario = [];
+            ocultarVisualizacion();
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        analizarBtn.addEventListener('click', manejarAnalizar);
+        canalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') manejarAnalizar();
+        });
+        regresarBtn.addEventListener('click', regresar);
+    </script>
+</body>
+</html>
